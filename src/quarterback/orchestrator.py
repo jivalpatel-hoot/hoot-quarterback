@@ -26,7 +26,7 @@ from typing import Protocol
 from agents.base import Agent, Move, Recommendation
 from agents.registry import select_agents
 from hooks.base import HookContext, PipelineResult
-from hooks.hard_stop import classify_inbound, make_escalation
+from hooks.hard_stop import HardStopFinding, classify_inbound, make_escalation
 from hooks.pipeline import run_hooks
 from quarterback.actions import ProposedAction
 from quarterback.brief import Brief
@@ -72,6 +72,10 @@ class ReviewGate(Protocol):
     def hold(self, twin: PatientTwin, action: ProposedAction, pipeline: PipelineResult) -> str: ...
 
 
+class ConversationScreen(Protocol):
+    async def screen(self, twin: PatientTwin, ctx: HookContext) -> HardStopFinding | None: ...
+
+
 class DecisionObserver(Protocol):
     async def observe(self, record: DecisionRecord, twin: PatientTwin) -> None: ...
 
@@ -90,6 +94,7 @@ class OrchestratorDeps:
     notifier: Notifier
     predictor: Predictor = field(default_factory=HeuristicPredictor)
     review: ReviewGate | None = None
+    conversation: ConversationScreen | None = None
     observers: list[DecisionObserver] = field(default_factory=list)
     clock: Callable[[], datetime] = utcnow
 
@@ -219,11 +224,16 @@ class Orchestrator:
 
     async def _reply_hard_stop(self, twin: PatientTwin, state: WakeState, ctx: HookContext) -> bool:
         """Screen a reply before any specialist sees it. True if it escalated."""
-        inbound = twin.unanswered_inbound()
-        if twin.open_escalation is not None or inbound is None or not inbound.text:
+        if twin.open_escalation is not None:
             return False
-        finding = await classify_inbound(inbound.text, ctx)
-        if not finding.triggered:
+        if self.d.conversation is not None:
+            finding = await self.d.conversation.screen(twin, ctx)
+        else:
+            inbound = twin.unanswered_inbound()
+            finding = (
+                await classify_inbound(inbound.text, ctx) if inbound and inbound.text else None
+            )
+        if finding is None or not finding.triggered:
             return False
         esc = make_escalation(twin, finding.categories, ctx)
         await self._escalate(twin, state, ctx, esc, holding_channel=_signal_channel(state.signal))

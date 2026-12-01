@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from sqlalchemy import Engine
 
 from agents.base import Agent, AgentDeps
+from agents.conversation import Conversation
 from agents.learning import LearningRecorder
 from agents.message_writer import MessageWriter
 from agents.studio.publisher import Publisher
@@ -83,7 +84,10 @@ def build_runtime(settings: Settings, dry_run: bool | None = None) -> Runtime:
     agent_deps = AgentDeps(settings=settings, llm=llm, content=content)
     effective_dry_run = settings.dry_run if dry_run is None else dry_run
     studio = build_studio(settings, llm, content, engine, hoot, dry_run=effective_dry_run)
-    composer = ComposerRouter(text=MessageWriter(settings, llm, content), video=studio)
+    conversation = Conversation(settings, llm, content, studio=studio)
+    composer = ComposerRouter(
+        text=MessageWriter(settings, llm, content), video=studio, reply=conversation
+    )
     deps = OrchestratorDeps(
         settings=settings,
         store=store,
@@ -97,6 +101,7 @@ def build_runtime(settings: Settings, dry_run: bool | None = None) -> Runtime:
         notifier=LoggingNotifier(),
         predictor=FallbackPredictor(AgentSdkPredictor(settings, settings.agent_sessions_dir)),
         observers=[LearningRecorder(engine)],
+        conversation=conversation,
     )
     return Runtime(
         settings=settings,

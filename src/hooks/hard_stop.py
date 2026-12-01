@@ -71,6 +71,7 @@ KEYWORDS: dict[str, list[str]] = {
         r"\breal person\b",
         r"\bcall me\b",
         r"\brepresentative\b",
+        r"^\s*team\s*[.!]*\s*$",
     ],
 }
 _COMPILED = {k: [re.compile(p, re.IGNORECASE) for p in v] for k, v in KEYWORDS.items()}
