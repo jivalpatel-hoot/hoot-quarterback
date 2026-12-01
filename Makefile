@@ -1,18 +1,23 @@
-.PHONY: install test lint run-webhooks db-migrate
+.PHONY: install test test-pg lint run-webhooks db-migrate
+
+TEST_DATABASE_URL ?= postgresql+psycopg://quarterback:quarterback@localhost:5432/quarterback_test
 
 install:
 	uv sync
 
+# Store tests use SQLite by default; test-pg runs the same suite against Postgres.
 test:
 	uv run pytest
 
+test-pg:
+	TEST_DATABASE_URL=$(TEST_DATABASE_URL) uv run pytest
+
 lint:
-	uv run ruff check src tests
-	uv run ruff format --check src tests
+	uv run ruff check src tests migrations
+	uv run ruff format --check src tests migrations
 
 run-webhooks:
-	uv run uvicorn webhooks.app:app --app-dir src --reload --port 8000
+	uv run uvicorn webhooks.app:app --app-dir src --port 8000
 
-# Alembic is wired up in Prompt 1; this target is ready for it.
 db-migrate:
-	@if [ -f alembic.ini ]; then uv run alembic upgrade head; else echo "No alembic.ini yet (added in Prompt 1)"; fi
+	uv run alembic upgrade head
