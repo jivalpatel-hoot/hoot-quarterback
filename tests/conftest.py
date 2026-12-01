@@ -55,3 +55,43 @@ def twin() -> PatientTwin:
 @pytest.fixture
 def now() -> datetime:
     return utcnow()
+
+
+# Hook and agent fixtures ---------------------------------------------------------------------
+
+from hooks.base import HookContext  # noqa: E402
+from quarterback.config import CONTENT_DIR, Settings  # noqa: E402
+from quarterback.content import ContentRepo  # noqa: E402
+from tests.fakes import ScriptedLLM  # noqa: E402
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(
+        hoot_webhook_secret="test-secret",
+        anthropic_api_key="",
+        database_url="sqlite+pysqlite:///:memory:",
+    )
+
+
+@pytest.fixture
+def content() -> ContentRepo:
+    return ContentRepo(CONTENT_DIR)
+
+
+@pytest.fixture
+def llm() -> ScriptedLLM:
+    return ScriptedLLM()
+
+
+def make_ctx(
+    settings: Settings, llm: ScriptedLLM, content: ContentRepo, now: datetime, **kw: object
+) -> HookContext:
+    return HookContext(
+        settings=settings,
+        llm=llm,
+        now=now,
+        account=content.account("example"),
+        claims=content.claims("example"),
+        **kw,  # type: ignore[arg-type]
+    )

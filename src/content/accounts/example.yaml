@@ -1,0 +1,24 @@
+# FICTIONAL example account. "Lumivex" is an invented therapy for tests and local runs.
+display_name: Example Eye Care
+account_type: practice
+therapy_name: Lumivex
+review_mode: true
+phi_allowed_in_sms: false
+phi_terms:
+  - myopia
+  - nearsighted
+  - nearsightedness
+  - Lumivex
+  - atropine
+allow_replies_in_quiet_hours: false
+send_cap_per_week: 4
+safe_holding_message: "Thank you for reaching out. A member of Dr. Rivera's team will contact you soon. If this is an emergency, call 911."
+authenticated_link_base: https://portal.example-hoot.test/v/
+copay_programs:
+  - name: Lumivex Savings Card
+    summary: "Eligible commercially insured families may pay as little as $25 per month."
+    url: https://example.test/lumivex-savings
+financing_options:
+  - name: Monthly payment plan
+    summary: "Spread the cost over 12 months with no interest through the practice."
+default_channel: sms

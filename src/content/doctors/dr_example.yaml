@@ -1,0 +1,11 @@
+# FICTIONAL doctor profile for tests and local runs.
+name: Dr. Ana Rivera
+specialty: Pediatric optometry
+practice_name: Example Eye Care
+speaking_style:
+  - warm and direct, gets to the point in the first sentence
+  - uses everyday words, not medical jargon
+  - speaks to parents as partners
+  - short sentences
+avatar_id: null
+languages: [en, es]

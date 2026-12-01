@@ -1,0 +1,44 @@
+# FICTIONAL claim library for the invented therapy "Lumivex". For tests and local runs only.
+version: "2026-12-draft"
+therapy_name: Lumivex
+claims:
+  - id: LX-001
+    text: "Lumivex is a once-nightly eye drop used to slow the progression of nearsightedness in children ages 6 to 12."
+    required_safety_info: null
+    allowed_contexts: [education, welcome, reply, any]
+  - id: LX-002
+    text: "In a two-year clinical study, children using Lumivex had on average 50% less progression of nearsightedness than children using a placebo drop."
+    required_safety_info: "Individual results vary."
+    allowed_contexts: [education, reply]
+  - id: LX-003
+    text: "Lumivex is used once a day at bedtime, one drop in each eye."
+    required_safety_info: null
+    allowed_contexts: [education, onboarding, first_dose_reminder, reply]
+  - id: LX-004
+    text: "The most common side effects are light sensitivity and mild blurry near vision, which usually improve over the first few weeks."
+    required_safety_info: "Call your eye doctor if side effects are severe or do not improve."
+    allowed_contexts: [education, onboarding, reply]
+  - id: LX-005
+    text: "Lumivex does not replace glasses or contact lenses; your child should keep wearing their prescribed correction."
+    required_safety_info: null
+    allowed_contexts: [any]
+  - id: LX-006
+    text: "Follow-up visits are usually every 6 months so the doctor can measure how your child's eyes are changing."
+    required_safety_info: null
+    allowed_contexts: [education, onboarding, reply, welcome]
+  - id: LX-007
+    text: "Eligible commercially insured families may pay as little as $25 per month with the Lumivex Savings Card."
+    required_safety_info: "Restrictions apply. Not valid for government insurance."
+    allowed_contexts: [cost, reply]
+  - id: LX-008
+    text: "The practice offers a 12-month payment plan with no interest."
+    required_safety_info: null
+    allowed_contexts: [cost, reply]
+  - id: LX-009
+    text: "Starting earlier gives the treatment more time to work while your child's eyes are still growing."
+    required_safety_info: null
+    allowed_contexts: [education, reply]
+  - id: LX-010
+    text: "Each appointment takes about 30 minutes and includes an eye measurement that does not hurt."
+    required_safety_info: null
+    allowed_contexts: [education, reply, welcome]
