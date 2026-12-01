@@ -78,3 +78,24 @@ learning_records = Table(
     Column("created_at", DateTime(timezone=True), nullable=False, index=True),
     Column("data", JSONType, nullable=False),
 )
+
+render_cache = Table(
+    "render_cache",
+    metadata,
+    Column("cache_key", String(64), primary_key=True),
+    Column("synthesia_video_id", String(128), nullable=True),
+    Column("hoot_video_ref", String(128), nullable=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
+
+variant_cache = Table(
+    "variant_cache",
+    metadata,
+    Column("variant_key", String(256), primary_key=True),
+    Column("doctor_id", String(128), nullable=False, index=True),
+    Column("moment", String(64), nullable=False),
+    Column("language", String(16), nullable=False),
+    Column("hoot_video_ref", String(128), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("data", JSONType, nullable=False),
+)

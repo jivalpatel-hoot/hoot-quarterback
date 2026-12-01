@@ -1,4 +1,4 @@
-.PHONY: install test test-pg lint run-webhooks db-migrate
+.PHONY: install test test-pg lint run-webhooks db-migrate render-test
 
 TEST_DATABASE_URL ?= postgresql+psycopg://quarterback:quarterback@localhost:5432/quarterback_test
 
@@ -21,3 +21,8 @@ run-webhooks:
 
 db-migrate:
 	uv run alembic upgrade head
+
+# Write a Studio script for one patient in dry_run and print it. Needs ANTHROPIC_API_KEY.
+render-test:
+	@test -n "$(PATIENT_ID)" || (echo "usage: make render-test PATIENT_ID=..." && exit 2)
+	uv run python -m quarterback.cli render-test --patient-id $(PATIENT_ID)

@@ -9,6 +9,9 @@ from sqlalchemy import Engine
 from agents.base import Agent, AgentDeps
 from agents.learning import LearningRecorder
 from agents.message_writer import MessageWriter
+from agents.studio.publisher import Publisher
+from agents.studio.renderer import Renderer
+from agents.studio.studio import Studio
 from quarterback.compose import ComposerRouter
 from quarterback.config import Settings
 from quarterback.content import ContentRepo
@@ -18,15 +21,37 @@ from quarterback.orchestrator import Orchestrator, OrchestratorDeps
 from quarterback.session import AgentSdkPredictor, FallbackPredictor
 from tools.db import make_engine
 from tools.hoot_client import HootClient
-from tools.llm import AnthropicLLM
+from tools.llm import LLM, AnthropicLLM
 from tools.records import DecisionLogStore, EscalationStore
 from tools.state_store import StateStore
+from tools.synthesia_client import SynthesiaClient
 
 
 def build_agents(deps: AgentDeps) -> dict[str, Agent]:
     from agents.registry import build_default_agents
 
     return build_default_agents(deps)
+
+
+def build_studio(
+    settings: Settings,
+    llm: LLM,
+    content: ContentRepo,
+    engine: Engine,
+    hoot: HootClient,
+    *,
+    dry_run: bool,
+) -> Studio:
+    synthesia = SynthesiaClient(settings.synthesia_api_key, settings.synthesia_api_base)
+    return Studio(
+        settings,
+        llm,
+        content,
+        engine,
+        Renderer(synthesia, engine),
+        Publisher(hoot),
+        dry_run=dry_run,
+    )
 
 
 @dataclass
@@ -37,6 +62,9 @@ class Runtime:
     decisions: DecisionLogStore
     escalations: EscalationStore
     hoot: HootClient
+    content: ContentRepo
+    llm: LLM
+    studio: Studio
     orchestrator: Orchestrator
 
 
@@ -53,7 +81,9 @@ def build_runtime(settings: Settings, dry_run: bool | None = None) -> Runtime:
     )
     hoot = HootClient(settings.hoot_api_base, settings.hoot_api_key)
     agent_deps = AgentDeps(settings=settings, llm=llm, content=content)
-    composer = ComposerRouter(text=MessageWriter(settings, llm, content))
+    effective_dry_run = settings.dry_run if dry_run is None else dry_run
+    studio = build_studio(settings, llm, content, engine, hoot, dry_run=effective_dry_run)
+    composer = ComposerRouter(text=MessageWriter(settings, llm, content), video=studio)
     deps = OrchestratorDeps(
         settings=settings,
         store=store,
@@ -75,5 +105,8 @@ def build_runtime(settings: Settings, dry_run: bool | None = None) -> Runtime:
         decisions=decisions,
         escalations=escalations,
         hoot=hoot,
+        content=content,
+        llm=llm,
+        studio=studio,
         orchestrator=Orchestrator(deps, dry_run=dry_run),
     )

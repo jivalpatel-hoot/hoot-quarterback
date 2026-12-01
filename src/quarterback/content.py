@@ -52,6 +52,9 @@ class AccountConfig(BaseModel):
     copay_programs: list[CopayProgram] = Field(default_factory=list)
     financing_options: list[FinancingOption] = Field(default_factory=list)
     default_channel: Channel = Channel.sms
+    hoot_service_id: str = Field(default="default", description="Hoot service for video uploads")
+    video_message_named: str = "Hi {first_name}: {doctor_name} recorded a short video for you."
+    video_message_generic: str = "{doctor_name} recorded a short video for you."
     escalation_roles: dict[str, str] = Field(
         default_factory=lambda: {
             "clinical_question": "nurse_line",

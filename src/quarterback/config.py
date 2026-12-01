@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     run_worker: bool = Field(default=True, validation_alias="QB_RUN_WORKER")
     timer_interval_seconds: int = Field(default=60, validation_alias="QB_TIMER_INTERVAL")
     content_dir: Path = Field(default=CONTENT_DIR, validation_alias="QB_CONTENT_DIR")
+    render_cost_per_minute_usd: float | None = Field(
+        default=None, validation_alias="QB_RENDER_COST_PER_MINUTE_USD"
+    )
     refusal_fallbacks: bool = Field(default=True, validation_alias="QB_REFUSAL_FALLBACKS")
     agent_sessions_dir: Path = Field(
         default=Path(".agent_sessions"), validation_alias="QB_AGENT_SESSIONS_DIR"

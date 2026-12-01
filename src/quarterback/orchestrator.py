@@ -249,6 +249,7 @@ class Orchestrator:
         twin.scores_at_last_wake = twin.scores.values()
 
         brief = resolve(state.recs, twin, default_move_for(twin, signal))
+        annotate_moment(brief, twin, signal)
         state.brief = brief
         state.move = brief.move
 
@@ -518,6 +519,28 @@ class Orchestrator:
             dry_run=self.dry_run,
             error=state.error,
         )
+
+
+def annotate_moment(brief: Brief, twin: PatientTwin, signal: Signal) -> None:
+    """Tag common moments so Studio can reuse a pre-rendered variant.
+
+    Replies are always patient specific. A welcome is a reusable video from the doctor.
+    """
+    if signal.kind == SignalKind.reply:
+        brief.patient_specific = True
+        return
+    if signal.kind == SignalKind.enrollment:
+        brief.moment = "welcome"
+        brief.video_needed = True
+        brief.patient_specific = False
+        brief.claim_context = "welcome"
+    elif signal.kind == SignalKind.timer and twin.stage == Stage.started:
+        brief.moment = "first_dose_reminder"
+        brief.patient_specific = False
+        brief.claim_context = "first_dose_reminder"
+    elif signal.kind == SignalKind.timer and brief.claim_context == "cost":
+        brief.moment = "cost"
+        brief.patient_specific = False
 
 
 def is_deferred(action: ProposedAction, now: datetime) -> bool:
