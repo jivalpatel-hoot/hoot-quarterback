@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<h1>Patients</h1>
+<form method="get" class="card">
+  Stage
+  <select name="stage">
+    <option value="">all</option>
+    {% for s in stages %}<option value="{{ s }}" {% if s == stage %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  Account <input type="text" name="account_id" value="{{ account_id or '' }}">
+  <button type="submit">Filter</button>
+</form>
+
+{% if review_modes %}
+<h2>Review mode</h2>
+<table>
+  <tr><th>Account</th><th>Review mode</th><th></th></tr>
+  {% for account, on in review_modes.items() %}
+  <tr>
+    <td>{{ account }}</td>
+    <td>{% if on %}<span class="pill">on: every send is held for review</span>{% else %}<span class="pill warn">off: sends go out automatically</span>{% endif %}</td>
+    <td>
+      <form method="post" action="/audit/ui/accounts/{{ account }}/review-mode" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="on" value="{{ 'false' if on else 'true' }}">
+        <button class="secondary" type="submit">Turn {{ 'off' if on else 'on' }}</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>{{ twins|length }} patients</h2>
+<table>
+  <tr><th>Patient</th><th>Account</th><th>Stage</th><th>Next wake</th><th>Drop-off risk</th><th>Updated</th></tr>
+  {% for t in twins %}
+  <tr>
+    <td><a href="/audit/ui/patients/{{ t.patient_id }}">{{ t.patient_id }}</a>
+      {% if t.open_escalation %}<span class="pill warn">escalated</span>{% endif %}</td>
+    <td>{{ t.account_id }}</td>
+    <td><span class="pill">{{ t.stage.value }}</span></td>
+    <td class="muted">{{ t.timer_at.strftime('%Y-%m-%d %H:%M') if t.timer_at else '' }} {{ t.timer_reason or '' }}</td>
+    <td class="muted">{% for step, p in t.predicted_dropoff.items() %}{{ step }} {{ '%.0f'|format(p * 100) }}%{% if not loop.last %}, {% endif %}{% endfor %}</td>
+    <td class="muted">{{ t.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

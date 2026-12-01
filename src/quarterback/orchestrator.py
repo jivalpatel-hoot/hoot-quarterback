@@ -513,6 +513,7 @@ class Orchestrator:
             account_id=twin.account_id,
             signal_id=state.signal.signal_id,
             signal_kind=state.signal.kind.value,
+            signal=state.signal.model_dump(mode="json"),
             created_at=state.now,
             agents_consulted=state.agents,
             recommendations=[r.model_dump(mode="json") for r in state.recs],

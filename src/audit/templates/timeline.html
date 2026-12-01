@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ twin.patient_id }}{% endblock %}
+{% block content %}
+<h1>Patient {{ twin.patient_id }}</h1>
+<div class="card">
+  <span class="pill">{{ twin.stage.value }}</span>
+  Account {{ twin.account_id }} | Doctor {{ twin.doctor_id }} | Decision maker {{ twin.decision_maker.value }} | Language {{ twin.language }} | Channel {{ twin.channel_preference.value }}
+  {% if twin.open_escalation %}<p><span class="pill warn">Open escalation {{ twin.open_escalation.escalation_id }}</span> <a href="/audit/ui/escalations">resolve</a></p>{% endif %}
+  <p class="muted">Consent: sms {{ twin.consent.sms_opted_in }}, rcs {{ twin.consent.rcs_opted_in }}, email {{ twin.consent.email_opted_in }}{% if twin.consent.opted_out_at %}, opted out {{ twin.consent.opted_out_at.strftime('%Y-%m-%d') }}{% endif %}</p>
+  <table>
+    <tr><th>Score</th><th>Value</th><th>Reason</th></tr>
+    {% for name, s in twin.scores %}<tr><td>{{ name }}</td><td>{{ '%.2f'|format(s.value) }}</td><td class="muted">{{ s.reason }}</td></tr>{% endfor %}
+  </table>
+</div>
+
+<h2>Timeline</h2>
+{% for e in entries %}
+<div class="card">
+  <div class="muted">{{ e.at[:16].replace('T', ' ') }} UTC</div>
+  {% if e.type == 'touch' %}
+    <strong>{{ e.direction }} {{ e.kind }}</strong> {% if e.channel %}<span class="pill">{{ e.channel }}</span>{% endif %}
+    {% if e.watch_pct is not none %} watched {{ '%.0f'|format(e.watch_pct) }}%{% endif %}
+    {% if e.text %}<pre>{{ e.text }}</pre>{% endif %}
+    {% if e.agent_provenance %}<div class="muted">agents: {{ e.agent_provenance|join(', ') }} | claims: {{ e.claims_used|join(', ') or 'none' }} | hooks: {{ e.approved_by_hooks|join(', ') }}</div>{% endif %}
+  {% else %}
+    <strong>Decision: {{ e.move }}</strong> <span class="pill">{{ e.outcome }}</span> on {{ e.signal_kind }}
+    {% if e.dry_run %}<span class="pill">dry run</span>{% endif %}
+    {% if e.error %}<div class="pill warn">{{ e.error }}</div>{% endif %}
+    <div class="muted">consulted: {{ e.agents_consulted|join(', ') or 'none' }}</div>
+    <details><summary>recommendations, brief, hooks</summary>
+      {% for r in e.recommendations %}<pre>{{ r.agent }}: {{ r.address }} (urgency {{ r.urgency }}{% if r.flags %}, flags {{ r.flags|join(', ') }}{% endif %})</pre>{% endfor %}
+      {% if e.brief %}<pre>brief: {{ e.brief.what_to_say }} | tone {{ e.brief.tone }} | framing {{ e.brief.framing }} | channel {{ e.brief.channel }} | video {{ e.brief.video_needed }}</pre>{% endif %}
+      {% for h in e.hook_results %}<span class="pill {% if h.decision == 'block' %}warn{% endif %}">{{ h.hook }}: {{ h.decision }}</span> {% endfor %}
+      {% if e.action %}<pre>{{ e.action.body }}{% if e.action.script %}
+
+script: {{ e.action.script }}{% endif %}</pre>{% endif %}
+    </details>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

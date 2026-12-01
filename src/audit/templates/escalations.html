@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Escalations{% endblock %}
+{% block content %}
+<h1>Escalation queue</h1>
+{% if not escalations %}<p class="muted">No open escalations.</p>{% endif %}
+{% for e in escalations %}
+<div class="card">
+  <strong><a href="/audit/ui/patients/{{ e.patient_id }}">{{ e.patient_id }}</a></strong>
+  <span class="pill warn">{{ e.categories|join(', ') }}</span>
+  <span class="pill">route to {{ e.assignee_role }}</span>
+  <div class="muted">{{ e.escalation_id }} | opened {{ e.created_at.strftime('%Y-%m-%d %H:%M') }} UTC | account {{ e.account_id }}</div>
+  <pre>{{ e.handoff_note }}</pre>
+  <form method="post" action="/audit/ui/escalations/{{ e.escalation_id }}/resolve">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="text" name="note" placeholder="What was done" size="60">
+    <button type="submit">Resolve and resume journey</button>
+  </form>
+</div>
+{% endfor %}
+{% endblock %}

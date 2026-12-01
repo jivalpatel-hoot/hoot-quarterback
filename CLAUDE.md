@@ -50,9 +50,13 @@ Layout:
 - `src/tools/`: Hoot API client, Synthesia client, state store
 - `src/hooks/`: guardrails that run before every outbound action
 - `src/webhooks/`: FastAPI app that receives events from Hoot
+- `src/audit/`: audit API, dashboard, review mode
+- `src/content/`: per-account config, claim libraries, doctor profiles (yaml)
+- `migrations/`: Alembic; every table change needs a migration (a test checks they match)
 - `tests/`, `docs/`
 
-Make targets: `install`, `test`, `lint`, `run-webhooks`, `db-migrate`.
+Make targets: `install`, `test`, `test-pg`, `lint`, `run-webhooks`, `db-migrate`,
+`render-test`, `replay`, `review-mode`.
 
 ## 5. The four moves
 
@@ -66,3 +70,11 @@ Every wake ends in exactly one move:
 ## 6. Where to read more
 
 - `docs/VISION.md`: the full target (all fifteen specialists, Doctor twin, open product decisions). This repo builds Phase 1 and 2 only; do not build voice, EHR, benefits, PA or the keep-on-treatment agents unless a prompt asks for them.
+- `docs/ARCHITECTURE.md`: the wake cycle and hook order. `docs/RUNBOOK.md`: operating it.
+
+## 7. Integration assumptions
+
+The Hoot and Synthesia request shapes were written before their docs were available. Each
+assumption is tagged in code: `grep -rn "HOOT-API-ASSUMPTION\|SYNTHESIA-API-ASSUMPTION" src`.
+Reconcile those against the real docs before production, and update the fixtures in
+`tests/fixtures/hoot_events/` to match.

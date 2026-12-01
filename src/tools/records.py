@@ -18,6 +18,7 @@ class DecisionRecord(BaseModel):
     account_id: str
     signal_id: str
     signal_kind: str
+    signal: dict[str, Any] | None = Field(default=None, description="Full signal, for replay")
     created_at: datetime = Field(default_factory=utcnow)
     agents_consulted: list[str] = Field(default_factory=list)
     recommendations: list[dict[str, Any]] = Field(default_factory=list)

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<h1>Review queue</h1>
+<p class="muted">Every outbound message is held here while review mode is on. Approving runs every guardrail again on the final text before it is sent.</p>
+{% if not pending %}<p class="muted">Nothing waiting for review.</p>{% endif %}
+{% for i in pending %}
+<div class="card">
+  <strong><a href="/audit/ui/patients/{{ i.patient_id }}">{{ i.patient_id }}</a></strong>
+  <span class="pill">{{ i.action.kind }}</span> <span class="pill">{{ i.action.channel }}</span> <span class="pill">{{ i.action.purpose }}</span>
+  <div class="muted">{{ i.item_id }} | queued {{ i.created_at.strftime('%Y-%m-%d %H:%M') }} UTC | agents {{ i.action.agent_provenance|join(', ') }} | claims {{ i.action.claims_used|join(', ') or 'none' }}</div>
+  {% if i.action.script %}<details><summary>video script</summary><pre>{{ i.action.script }}</pre></details>{% endif %}
+  <form method="post" action="/audit/ui/review/{{ i.item_id }}/approve">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <textarea name="body">{{ i.action.body }}</textarea>
+    <button type="submit">Approve and send</button>
+  </form>
+  <form method="post" action="/audit/ui/review/{{ i.item_id }}/reject">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="text" name="note" placeholder="Why reject" size="50">
+    <button class="secondary" type="submit">Reject</button>
+  </form>
+</div>
+{% endfor %}
+
+{% if recent %}
+<h2>Recently decided</h2>
+<table>
+  <tr><th>Item</th><th>Patient</th><th>Status</th><th>By</th><th>Note</th></tr>
+  {% for i in recent %}
+  <tr><td>{{ i.item_id }}</td><td>{{ i.patient_id }}</td><td><span class="pill {% if i.status in ['blocked', 'failed'] %}warn{% endif %}">{{ i.status }}</span></td><td>{{ i.decided_by or '' }}</td><td class="muted">{{ i.note or '' }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

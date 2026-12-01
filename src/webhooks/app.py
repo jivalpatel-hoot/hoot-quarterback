@@ -15,6 +15,9 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 
+from audit.router import router as audit_router
+from audit.services import AuditServices
+from audit.ui import ui as audit_ui
 from quarterback.config import Settings, get_settings
 from quarterback.signals import (
     EventNormalizationError,
@@ -27,7 +30,11 @@ from webhooks.signature import SIGNATURE_HEADER, TIMESTAMP_HEADER, verify_signat
 log = logging.getLogger(__name__)
 
 
-def create_app(queue: SignalQueue | None = None, settings: Settings | None = None) -> FastAPI:
+def create_app(
+    queue: SignalQueue | None = None,
+    settings: Settings | None = None,
+    audit: AuditServices | None = None,
+) -> FastAPI:
     settings = settings or get_settings()
     signal_queue: SignalQueue = queue or InMemorySignalQueue()
 
@@ -42,6 +49,8 @@ def create_app(queue: SignalQueue | None = None, settings: Settings | None = Non
 
             runtime = build_runtime(settings)
             app.state.runtime = runtime
+            if app.state.audit is None:
+                app.state.audit = runtime.audit
             tasks.append(asyncio.create_task(run_worker(signal_queue, runtime.orchestrator, stop)))
             tasks.append(
                 asyncio.create_task(
@@ -59,6 +68,9 @@ def create_app(queue: SignalQueue | None = None, settings: Settings | None = Non
     app = FastAPI(title="hoot-quarterback webhooks", lifespan=lifespan)
     app.state.queue = signal_queue
     app.state.settings = settings
+    app.state.audit = audit
+    app.include_router(audit_router)
+    app.include_router(audit_ui)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:

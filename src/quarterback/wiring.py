@@ -13,13 +13,20 @@ from agents.message_writer import MessageWriter
 from agents.studio.publisher import Publisher
 from agents.studio.renderer import Renderer
 from agents.studio.studio import Studio
+from audit.review import AccountSettingsStore, ReviewGate, ReviewService, ReviewStore
+from audit.services import AuditServices
 from quarterback.compose import ComposerRouter
 from quarterback.config import Settings
 from quarterback.content import ContentRepo
 from quarterback.dispatch import HootDispatcher
 from quarterback.notifier import LoggingNotifier
 from quarterback.orchestrator import Orchestrator, OrchestratorDeps
-from quarterback.session import AgentSdkPredictor, FallbackPredictor
+from quarterback.session import (
+    AgentSdkPredictor,
+    FallbackPredictor,
+    HeuristicPredictor,
+    Predictor,
+)
 from tools.db import make_engine
 from tools.hoot_client import HootClient
 from tools.llm import LLM, AnthropicLLM
@@ -55,6 +62,12 @@ def build_studio(
     )
 
 
+def build_predictor(settings: Settings) -> Predictor:
+    if settings.predictor == "heuristic":
+        return HeuristicPredictor()
+    return FallbackPredictor(AgentSdkPredictor(settings, settings.agent_sessions_dir))
+
+
 @dataclass
 class Runtime:
     settings: Settings
@@ -66,6 +79,7 @@ class Runtime:
     content: ContentRepo
     llm: LLM
     studio: Studio
+    audit: AuditServices
     orchestrator: Orchestrator
 
 
@@ -88,6 +102,9 @@ def build_runtime(settings: Settings, dry_run: bool | None = None) -> Runtime:
     composer = ComposerRouter(
         text=MessageWriter(settings, llm, content), video=studio, reply=conversation
     )
+    account_settings = AccountSettingsStore(engine, content)
+    review_queue = ReviewStore(engine)
+    dispatcher = HootDispatcher(hoot)
     deps = OrchestratorDeps(
         settings=settings,
         store=store,
@@ -97,11 +114,30 @@ def build_runtime(settings: Settings, dry_run: bool | None = None) -> Runtime:
         content=content,
         agents=build_agents(agent_deps),
         composer=composer,
-        dispatcher=HootDispatcher(hoot),
+        dispatcher=dispatcher,
+        review=ReviewGate(account_settings, review_queue),
         notifier=LoggingNotifier(),
-        predictor=FallbackPredictor(AgentSdkPredictor(settings, settings.agent_sessions_dir)),
+        predictor=build_predictor(settings),
         observers=[LearningRecorder(engine)],
         conversation=conversation,
+    )
+    audit = AuditServices(
+        store=store,
+        decisions=decisions,
+        escalations=escalations,
+        review_queue=review_queue,
+        account_settings=account_settings,
+        review=ReviewService(
+            settings=settings,
+            store=store,
+            queue=review_queue,
+            escalations=escalations,
+            decisions=decisions,
+            content=content,
+            llm=llm,
+            dispatcher=dispatcher,
+            dry_run=effective_dry_run,
+        ),
     )
     return Runtime(
         settings=settings,
@@ -113,5 +149,6 @@ def build_runtime(settings: Settings, dry_run: bool | None = None) -> Runtime:
         content=content,
         llm=llm,
         studio=studio,
+        audit=audit,
         orchestrator=Orchestrator(deps, dry_run=dry_run),
     )

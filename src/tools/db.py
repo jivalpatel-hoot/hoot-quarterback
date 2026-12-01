@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     Column,
     DateTime,
     Engine,
@@ -97,5 +98,26 @@ variant_cache = Table(
     Column("language", String(16), nullable=False),
     Column("hoot_video_ref", String(128), nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("data", JSONType, nullable=False),
+)
+
+account_settings = Table(
+    "account_settings",
+    metadata,
+    Column("account_id", String(128), primary_key=True),
+    Column("review_mode", Boolean, nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    Column("updated_by", String(128), nullable=False),
+)
+
+review_queue = Table(
+    "review_queue",
+    metadata,
+    Column("item_id", String(64), primary_key=True),
+    Column("patient_id", String(128), nullable=False, index=True),
+    Column("account_id", String(128), nullable=False, index=True),
+    Column("status", String(32), nullable=False, index=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("decided_at", DateTime(timezone=True), nullable=True),
     Column("data", JSONType, nullable=False),
 )

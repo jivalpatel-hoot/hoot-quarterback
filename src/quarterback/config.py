@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     render_cost_per_minute_usd: float | None = Field(
         default=None, validation_alias="QB_RENDER_COST_PER_MINUTE_USD"
     )
+    audit_username: str = Field(default="", validation_alias="AUDIT_USERNAME")
+    audit_password: str = Field(default="", validation_alias="AUDIT_PASSWORD")
+    predictor: str = Field(
+        default="agent_sdk",
+        validation_alias="QB_PREDICTOR",
+        description="agent_sdk (per-patient session) or heuristic (no model calls)",
+    )
     refusal_fallbacks: bool = Field(default=True, validation_alias="QB_REFUSAL_FALLBACKS")
     agent_sessions_dir: Path = Field(
         default=Path(".agent_sessions"), validation_alias="QB_AGENT_SESSIONS_DIR"
