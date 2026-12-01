@@ -1,0 +1,2 @@
+{"id": "evt_status_1", "type": "message.status", "patient_id": "p_001", "occurred_at": "2026-12-01T14:00:05Z",
+ "data": {"message_id": "msg_out_1", "status": "delivered", "channel": "sms"}}

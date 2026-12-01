@@ -1,0 +1,2 @@
+{"id": "evt_watch_1", "type": "video.watched", "patient_id": "p_001", "occurred_at": "2026-12-01T15:00:00Z",
+ "data": {"video_id": "vid_intro", "watch_pct": 40.0}}

@@ -1,0 +1,2 @@
+{"id": "evt_reply_1", "type": "message.received", "patient_id": "p_001", "occurred_at": "2026-12-01T15:04:00Z",
+ "data": {"message_id": "msg_in_1", "channel": "rcs", "body": "how much is this?"}}

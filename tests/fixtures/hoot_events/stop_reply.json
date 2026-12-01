@@ -1,0 +1,2 @@
+{"id": "evt_reply_stop", "type": "message.received", "patient_id": "p_001", "occurred_at": "2026-12-01T16:01:00Z",
+ "data": {"message_id": "msg_in_2", "channel": "sms", "body": "STOP"}}

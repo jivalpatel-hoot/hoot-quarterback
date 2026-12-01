@@ -1,0 +1,5 @@
+{"id": "evt_enroll_1", "type": "patient.enrolled", "patient_id": "p_001", "occurred_at": "2026-12-01T13:00:00Z",
+ "data": {"account_id": "example", "journey_id": "j_myopia", "doctor_id": "dr_example",
+          "first_name": "Maya", "language": "en", "channel_preference": "sms",
+          "decision_maker": "parent", "sms_opted_in": true, "rcs_opted_in": true,
+          "email_opted_in": false, "timezone": "America/New_York"}}

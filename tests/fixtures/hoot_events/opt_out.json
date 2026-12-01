@@ -1,0 +1,2 @@
+{"id": "evt_optout_1", "type": "patient.opted_out", "patient_id": "p_001", "occurred_at": "2026-12-01T16:00:00Z",
+ "data": {"channel": "sms", "source": "carrier_stop"}}
