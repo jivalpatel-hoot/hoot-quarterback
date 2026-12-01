@@ -6,8 +6,11 @@ signal queue and returns 200 immediately. All reasoning happens in the worker, n
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -26,8 +29,35 @@ log = logging.getLogger(__name__)
 
 def create_app(queue: SignalQueue | None = None, settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
-    app = FastAPI(title="hoot-quarterback webhooks")
-    app.state.queue = queue or InMemorySignalQueue()
+    signal_queue: SignalQueue = queue or InMemorySignalQueue()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        stop = asyncio.Event()
+        tasks: list[asyncio.Task[None]] = []
+        if settings.run_worker:
+            from quarterback.timers import run_timer_loop
+            from quarterback.wiring import build_runtime
+            from quarterback.worker import run_worker
+
+            runtime = build_runtime(settings)
+            app.state.runtime = runtime
+            tasks.append(asyncio.create_task(run_worker(signal_queue, runtime.orchestrator, stop)))
+            tasks.append(
+                asyncio.create_task(
+                    run_timer_loop(
+                        runtime.store, signal_queue, settings.timer_interval_seconds, stop
+                    )
+                )
+            )
+        yield
+        stop.set()
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    app = FastAPI(title="hoot-quarterback webhooks", lifespan=lifespan)
+    app.state.queue = signal_queue
     app.state.settings = settings
 
     @app.get("/healthz")

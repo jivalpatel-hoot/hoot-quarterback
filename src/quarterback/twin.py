@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -169,6 +169,10 @@ class PatientTwin(BaseModel):
     timer_at: datetime | None = None
     timer_reason: str | None = None
     agent_session_id: str | None = None
+    pending_action: dict[str, Any] | None = Field(
+        default=None, description="An approved send deferred to a later time (quiet hours)"
+    )
+    recent_signal_ids: list[str] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
 

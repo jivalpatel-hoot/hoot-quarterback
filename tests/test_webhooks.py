@@ -69,7 +69,9 @@ def test_signature_timestamp_tolerance() -> None:
 @pytest.fixture
 def client_and_queue() -> tuple[TestClient, InMemorySignalQueue]:
     queue = InMemorySignalQueue()
-    app = create_app(queue=queue, settings=Settings(hoot_webhook_secret=SECRET))
+    app = create_app(
+        queue=queue, settings=Settings(_env_file=None, hoot_webhook_secret=SECRET, run_worker=False)
+    )
     return TestClient(app), queue
 
 

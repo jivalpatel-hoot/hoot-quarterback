@@ -41,3 +41,29 @@ def make_engine(url: str) -> Engine:
             url, connect_args={"check_same_thread": False}, poolclass=StaticPool, future=True
         )
     return create_engine(url, pool_pre_ping=True, future=True)
+
+
+decision_log = Table(
+    "decision_log",
+    metadata,
+    Column("decision_id", String(64), primary_key=True),
+    Column("patient_id", String(128), nullable=False, index=True),
+    Column("account_id", String(128), nullable=False, index=True),
+    Column("signal_id", String(256), nullable=False),
+    Column("signal_kind", String(32), nullable=False),
+    Column("move", String(16), nullable=False),
+    Column("outcome", String(32), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, index=True),
+    Column("data", JSONType, nullable=False),
+)
+
+escalations = Table(
+    "escalations",
+    metadata,
+    Column("escalation_id", String(64), primary_key=True),
+    Column("patient_id", String(128), nullable=False, index=True),
+    Column("account_id", String(128), nullable=False, index=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("resolved_at", DateTime(timezone=True), nullable=True, index=True),
+    Column("data", JSONType, nullable=False),
+)

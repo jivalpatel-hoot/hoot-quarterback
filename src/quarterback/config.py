@@ -11,7 +11,7 @@ CONTENT_DIR = SRC_DIR / "content"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 
     hoot_api_key: str = ""
     hoot_api_base: str = "http://localhost:9999"
@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     run_worker: bool = Field(default=True, validation_alias="QB_RUN_WORKER")
     timer_interval_seconds: int = Field(default=60, validation_alias="QB_TIMER_INTERVAL")
     content_dir: Path = Field(default=CONTENT_DIR, validation_alias="QB_CONTENT_DIR")
+    refusal_fallbacks: bool = Field(default=True, validation_alias="QB_REFUSAL_FALLBACKS")
+    agent_sessions_dir: Path = Field(
+        default=Path(".agent_sessions"), validation_alias="QB_AGENT_SESSIONS_DIR"
+    )
 
 
 @lru_cache

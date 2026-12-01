@@ -68,6 +68,8 @@ from tests.fakes import ScriptedLLM  # noqa: E402
 @pytest.fixture
 def settings() -> Settings:
     return Settings(
+        _env_file=None,
+        run_worker=False,
         hoot_webhook_secret="test-secret",
         anthropic_api_key="",
         database_url="sqlite+pysqlite:///:memory:",
