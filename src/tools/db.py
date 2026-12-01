@@ -67,3 +67,14 @@ escalations = Table(
     Column("resolved_at", DateTime(timezone=True), nullable=True, index=True),
     Column("data", JSONType, nullable=False),
 )
+
+learning_records = Table(
+    "learning_records",
+    metadata,
+    Column("record_id", String(64), primary_key=True),
+    Column("patient_id", String(128), nullable=False, index=True),
+    Column("account_id", String(128), nullable=False, index=True),
+    Column("kind", String(16), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, index=True),
+    Column("data", JSONType, nullable=False),
+)

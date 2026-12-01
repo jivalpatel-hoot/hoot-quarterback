@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from sqlalchemy import Engine
 
 from agents.base import Agent, AgentDeps
+from agents.learning import LearningRecorder
 from agents.message_writer import MessageWriter
 from quarterback.compose import ComposerRouter
 from quarterback.config import Settings
@@ -23,11 +24,8 @@ from tools.state_store import StateStore
 
 
 def build_agents(deps: AgentDeps) -> dict[str, Agent]:
-    """Specialist agents by name. Filled in by agents.registry once the agents exist."""
-    try:
-        from agents.registry import build_default_agents
-    except ImportError:
-        return {}
+    from agents.registry import build_default_agents
+
     return build_default_agents(deps)
 
 
@@ -68,6 +66,7 @@ def build_runtime(settings: Settings, dry_run: bool | None = None) -> Runtime:
         dispatcher=HootDispatcher(hoot),
         notifier=LoggingNotifier(),
         predictor=FallbackPredictor(AgentSdkPredictor(settings, settings.agent_sessions_dir)),
+        observers=[LearningRecorder(engine)],
     )
     return Runtime(
         settings=settings,

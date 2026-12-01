@@ -9,9 +9,13 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING
 
 from quarterback.signals import Signal, SignalKind
 from quarterback.twin import Direction, PatientTwin
+
+if TYPE_CHECKING:
+    from agents.base import Agent, AgentDeps
 
 SCORE_DELTA_THRESHOLD = 0.1
 SILENCE_THRESHOLD = timedelta(hours=72)
@@ -98,3 +102,27 @@ def select_agents(twin: PatientTwin, signal: Signal, now: datetime) -> list[str]
     else:
         chosen = agents_for_signal(twin, signal, now) | agents_for_score_deltas(twin)
     return [a for a in UNDERSTAND if a in chosen] + ALWAYS_ON
+
+
+def build_default_agents(deps: AgentDeps) -> dict[str, Agent]:
+    """All advisory agents by name. Learning is an observer, not an adviser."""
+    from agents.behavioral import BehavioralAgent
+    from agents.caregiver import CaregiverAgent
+    from agents.clinical import ClinicalAgent
+    from agents.consent import ConsentAgent
+    from agents.emotional import EmotionalAgent
+    from agents.escalation import EscalationAgent
+    from agents.financial import FinancialAgent
+    from agents.language import LanguageAgent
+
+    agents: list[Agent] = [
+        ClinicalAgent(deps),
+        EmotionalAgent(deps),
+        BehavioralAgent(deps),
+        FinancialAgent(deps),
+        CaregiverAgent(deps),
+        LanguageAgent(deps),
+        ConsentAgent(deps),
+        EscalationAgent(deps),
+    ]
+    return {a.name: a for a in agents}

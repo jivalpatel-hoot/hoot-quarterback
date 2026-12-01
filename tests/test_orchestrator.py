@@ -233,3 +233,24 @@ async def test_emotional_pause_overrides_send(engine, settings, content, llm) ->
     assert rec.move == Move.wait
     twin = h.store.get_twin("p_001")
     assert twin.timer_at == T0 + timedelta(hours=25)
+
+
+async def test_real_agents_with_model_down_still_decide(engine, settings, content, llm) -> None:
+    """With every specialist model call failing, baselines still produce a sane decision."""
+    from agents.base import AgentAdvice, AgentDeps
+    from agents.registry import build_default_agents
+    from tools.llm import LLMError
+
+    llm.on(HardStopClassification, CALM).on(ClaimsCheck, lambda s, u: claims_for(u))
+    llm.on(AgentAdvice, LLMError("down"))
+    agents = build_default_agents(AgentDeps(settings=settings, llm=llm, content=content))
+    h = build_harness(engine, settings, content, llm, T0, agents=agents)
+    await h.orchestrator.handle(fixture_signal("enrollment"))
+    h.clock.now = T0 + timedelta(hours=2)
+    h.composer.body = "Hi Maya: with the savings card many families pay $25 a month. Want details?"
+    rec = await h.orchestrator.handle(fixture_signal("reply"))
+    assert rec.move == Move.send
+    assert "financial" in rec.agents_consulted
+    assert rec.brief["claim_context"] == "cost"
+    twin = h.store.get_twin("p_001")
+    assert twin.scores.financial_confidence.value < 0.5

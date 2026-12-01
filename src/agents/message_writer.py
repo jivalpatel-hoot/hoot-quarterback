@@ -14,7 +14,7 @@ from quarterback.signals import Signal
 from quarterback.twin import PatientTwin
 from tools.llm import LLM
 
-PROMPT = (Path(__file__).parent / "prompts" / "message_writer.md").read_text()
+PROMPT = Path(__file__).with_suffix(".md").read_text()
 
 
 class WrittenMessage(BaseModel):
